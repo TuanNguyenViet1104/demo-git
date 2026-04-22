@@ -1,0 +1,87 @@
+function DanhSachSinhVien() {
+    this.mangSV = [];
+    
+    this.themSV = function(sv) {
+        this.mangSV.push(sv);
+        this.luuLocal();
+        this.hienThiDSSV(this.mangSV);
+    }
+    
+    this.timViTri = function(maSV) {
+        return this.mangSV.findIndex(function(sv) {
+            return sv.MaSV === maSV;
+        });
+    }
+    
+    this.xoaSV = function(maSV) {
+        let index = this.timViTri(maSV);
+        if (index !== -1) {
+            this.mangSV.splice(index, 1);
+            this.luuLocal();
+            this.hienThiDSSV(this.mangSV);
+        }
+    }
+    
+    this.capNhatSV = function(svMoi) {
+        let index = this.timViTri(svMoi.MaSV);
+        if (index !== -1) {
+            this.mangSV[index] = svMoi;
+            this.luuLocal();
+            this.hienThiDSSV(this.mangSV);
+        }
+    }
+    
+    this.timKiemSV = function(ten) {
+        if (!ten) return this.mangSV;
+        return this.mangSV.filter(function(sv) {
+            return sv.HoTen.toLowerCase().indexOf(ten.toLowerCase()) !== -1;
+        });
+    }
+    
+    this.hienThiDSSV = function(danhSach) {
+        let html = '';
+        let stt = 1;
+        
+        danhSach.forEach(function(sv) {
+            html += `
+                <tr>
+                    <td><input type="checkbox" value="${sv.MaSV}" class="checkSV"></td>
+                    <td>${stt++}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="suaSV('${sv.MaSV}')">
+                            ${sv.MaSV}
+                        </button>
+                    </td>
+                    <td>${sv.HoTen}</td>
+                    <td>${sv.CMND}</td>
+                    <td>${sv.Email}</td>
+                    <td>${sv.SDT}</td>
+                    <td><strong>${sv.tinhDiemTB()}</strong></td>
+                    <td><span class="badge badge-success">${sv.xepLoai()}</span></td>
+                </tr>
+            `;
+        });
+        
+        document.getElementById('tbodySinhVien').innerHTML = html;
+        document.getElementById('soLuongSV').innerHTML = danhSach.length;
+    }
+    
+    this.luuLocal = function() {
+        localStorage.setItem('DSSV', JSON.stringify(this.mangSV));
+    }
+    
+    this.docLocal = function() {
+        let json = localStorage.getItem('DSSV');
+        if (json) {
+            let mang = JSON.parse(json);
+            this.mangSV = mang.map(item => Object.assign(new SinhVien(), item));
+        }
+    }
+    
+    // Khởi tạo
+    this.docLocal();
+    this.hienThiDSSV(this.mangSV);
+}
+
+// Tạo object global
+let danhSachSV = new DanhSachSinhVien();
